@@ -156,6 +156,8 @@ export function SignInForm() {
                     autoCorrect="off"
                     pattern="^[0-9a-fA-F]*$"
                     pasteTransformer={extractPastedOtp}
+                    // 1Password can't fill emailed codes, and its button sits past the last cell.
+                    data-1p-ignore
                     autoFocus
                     {...field}
                     value={field.value ?? ""}
