@@ -5,7 +5,9 @@ import { formatInTimeZone } from "date-fns-tz";
  * Validates if a string is a valid IANA timezone identifier
  * by attempting to use it with date-fns-tz
  */
-export function isValidTimezone(timezone: string | undefined): boolean {
+export function isValidTimezone(
+  timezone: string | undefined
+): timezone is string {
   if (!timezone) {
     return false;
   }
@@ -40,5 +42,5 @@ export async function getUserTimezone(): Promise<string> {
     return "UTC";
   }
 
-  return userTimezone || "UTC";
+  return userTimezone;
 }
