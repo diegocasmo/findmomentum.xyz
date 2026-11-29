@@ -3,7 +3,12 @@
 import { useState, useTransition } from "react";
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
-import { signInSchema, type SignInSchema } from "@/app/schemas/sign-in-schema";
+import {
+  OTP_LENGTH,
+  signInSchema,
+  verifyOtpSchema,
+  type SignInSchema,
+} from "@/app/schemas/sign-in-schema";
 import { setFormErrors } from "@/lib/utils/form";
 import { useRouter } from "next/navigation";
 import { requestOtpAction } from "@/app/actions/request-otp-action";
@@ -18,6 +23,11 @@ import {
   FormDescription,
 } from "@/components/ui/form";
 import { Input } from "@/components/ui/input";
+import {
+  InputOTP,
+  InputOTPGroup,
+  InputOTPSlot,
+} from "@/components/ui/input-otp";
 import { Button } from "@/components/ui/button";
 import { RootFormError } from "@/components/root-form-error";
 import { Edit2 } from "lucide-react";
@@ -28,7 +38,7 @@ export function SignInForm() {
   const [step, setStep] = useState<"email" | "otp">("email");
 
   const form = useForm<SignInSchema>({
-    resolver: zodResolver(signInSchema),
+    resolver: zodResolver(step === "email" ? signInSchema : verifyOtpSchema),
     defaultValues: {
       email: "",
       otp: "",
@@ -123,13 +133,24 @@ export function SignInForm() {
               <FormItem>
                 <FormLabel>One-Time Password</FormLabel>
                 <FormControl>
-                  <Input
-                    type="text"
-                    autoComplete="one-time-code"
-                    placeholder="Enter your OTP"
+                  <InputOTP
+                    maxLength={OTP_LENGTH}
+                    inputMode="text"
+                    autoCapitalize="none"
+                    autoCorrect="off"
+                    pattern="^[0-9a-fA-F]*$"
+                    pasteTransformer={(text) => text.replace(/[^0-9a-f]/gi, "")}
                     autoFocus
                     {...field}
-                  />
+                    value={field.value ?? ""}
+                    onChange={(value) => field.onChange(value.toLowerCase())}
+                  >
+                    <InputOTPGroup>
+                      {Array.from({ length: OTP_LENGTH }, (_, index) => (
+                        <InputOTPSlot key={index} index={index} />
+                      ))}
+                    </InputOTPGroup>
+                  </InputOTP>
                 </FormControl>
                 <FormDescription>
                   Enter the OTP sent to your email.
