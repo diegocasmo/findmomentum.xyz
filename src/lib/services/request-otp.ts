@@ -1,6 +1,7 @@
 import { prisma } from "@/lib/prisma";
 import { getResend } from "@/lib/auth/resend";
 import { MS_PER_MIN } from "@/lib/utils/time";
+import { OTP_LENGTH } from "@/app/schemas/sign-in-schema";
 
 export async function requestOtp(email: string) {
   const nextAuthUrl = process.env.NEXTAUTH_URL;
@@ -18,7 +19,7 @@ export async function requestOtp(email: string) {
   const otp = Array.from(randomBytes)
     .map((byte) => byte.toString(16).padStart(2, "0"))
     .join("")
-    .slice(0, 6);
+    .slice(0, OTP_LENGTH);
   const expires = new Date(Date.now() + 10 * MS_PER_MIN);
   const { host } = new URL(nextAuthUrl);
 

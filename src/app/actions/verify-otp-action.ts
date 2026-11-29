@@ -1,6 +1,6 @@
 "use server";
 
-import { signInSchema } from "@/app/schemas/sign-in-schema";
+import { verifyOtpSchema } from "@/app/schemas/sign-in-schema";
 import { parseZodErrors } from "@/lib/utils/form";
 import { transformErrorToFieldErrors } from "@/lib/utils/prisma-error-handler";
 import { signIn } from "@/lib/auth";
@@ -10,7 +10,7 @@ import { MS_PER_MIN } from "@/lib/utils/time";
 
 export const verifyOtpAction = withRateLimit(
   async (formData: FormData): Promise<ActionResult> => {
-    const result = signInSchema.safeParse({
+    const result = verifyOtpSchema.safeParse({
       email: formData.get("email"),
       otp: formData.get("otp"),
     });

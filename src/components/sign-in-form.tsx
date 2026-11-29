@@ -1,9 +1,14 @@
 "use client";
 
-import { useState, useTransition } from "react";
+import { useEffect, useState, useTransition } from "react";
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
-import { signInSchema, type SignInSchema } from "@/app/schemas/sign-in-schema";
+import {
+  OTP_LENGTH,
+  signInSchema,
+  verifyOtpSchema,
+  type SignInSchema,
+} from "@/app/schemas/sign-in-schema";
 import { setFormErrors } from "@/lib/utils/form";
 import { useRouter } from "next/navigation";
 import { requestOtpAction } from "@/app/actions/request-otp-action";
@@ -18,9 +23,21 @@ import {
   FormDescription,
 } from "@/components/ui/form";
 import { Input } from "@/components/ui/input";
+import {
+  InputOTP,
+  InputOTPGroup,
+  InputOTPSlot,
+} from "@/components/ui/input-otp";
 import { Button } from "@/components/ui/button";
 import { RootFormError } from "@/components/root-form-error";
 import { Edit2 } from "lucide-react";
+
+// Copying the whole email line would otherwise keep hex letters from the
+// surrounding words, so a standalone code wins when there is one.
+const standaloneOtp = new RegExp(`\\b[0-9a-f]{${OTP_LENGTH}}\\b`, "i");
+function extractPastedOtp(text: string) {
+  return text.match(standaloneOtp)?.[0] ?? text.replace(/[^0-9a-f]/gi, "");
+}
 
 export function SignInForm() {
   const router = useRouter();
@@ -28,12 +45,21 @@ export function SignInForm() {
   const [step, setStep] = useState<"email" | "otp">("email");
 
   const form = useForm<SignInSchema>({
-    resolver: zodResolver(signInSchema),
+    resolver: zodResolver(step === "email" ? signInSchema : verifyOtpSchema),
     defaultValues: {
       email: "",
       otp: "",
     },
   });
+
+  // Submitting the email step leaves the form in its submitted state, which
+  // would re-validate the OTP on every keystroke. Resetting after the step
+  // renders runs once handleSubmit has finished updating that state.
+  useEffect(() => {
+    if (step === "otp") {
+      form.reset({ email: form.getValues("email"), otp: "" });
+    }
+  }, [step, form]);
 
   const onSubmit = form.handleSubmit((data) => {
     startTransition(async () => {
@@ -123,16 +149,27 @@ export function SignInForm() {
               <FormItem>
                 <FormLabel>One-Time Password</FormLabel>
                 <FormControl>
-                  <Input
-                    type="text"
-                    autoComplete="one-time-code"
-                    placeholder="Enter your OTP"
+                  <InputOTP
+                    maxLength={OTP_LENGTH}
+                    inputMode="text"
+                    autoCapitalize="none"
+                    autoCorrect="off"
+                    pattern="^[0-9a-fA-F]*$"
+                    pasteTransformer={extractPastedOtp}
                     autoFocus
                     {...field}
-                  />
+                    value={field.value ?? ""}
+                    onChange={(value) => field.onChange(value.toLowerCase())}
+                  >
+                    <InputOTPGroup>
+                      {Array.from({ length: OTP_LENGTH }, (_, index) => (
+                        <InputOTPSlot key={index} index={index} />
+                      ))}
+                    </InputOTPGroup>
+                  </InputOTP>
                 </FormControl>
                 <FormDescription>
-                  Enter the OTP sent to your email.
+                  Enter the {OTP_LENGTH}-character code sent to your email.
                 </FormDescription>
                 <FormMessage />
               </FormItem>
