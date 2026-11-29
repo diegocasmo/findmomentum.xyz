@@ -16,7 +16,12 @@ function InputOTP({
         "group flex w-full max-w-72 items-center has-disabled:opacity-50",
         containerClassName
       )}
-      className={cn("disabled:cursor-not-allowed", className)}
+      // Forced colors would repaint the real input's transparent text on top
+      // of the cells.
+      className={cn(
+        "forced-color-adjust-none disabled:cursor-not-allowed",
+        className
+      )}
       {...props}
     />
   )
@@ -58,7 +63,7 @@ function InputOTPSlot({
       {char}
       {hasFakeCaret && (
         <div className="pointer-events-none absolute inset-0 flex items-center justify-center">
-          <div className="h-5 w-px animate-pulse bg-foreground motion-reduce:animate-none" />
+          <div className="h-5 w-px animate-pulse bg-foreground forced-color-adjust-none motion-reduce:animate-none forced-colors:bg-[CanvasText]" />
         </div>
       )}
     </div>

@@ -12,7 +12,7 @@ export const signInSchema = z.object({
 
 export type SignInSchema = z.infer<typeof signInSchema>;
 
-export const OTP_INVALID_MESSAGE = `Enter the ${OTP_LENGTH}-character code from your email`;
+export const OTP_INVALID_MESSAGE = `The code must be ${OTP_LENGTH} characters`;
 
 // Codes are generated as lowercase hex and matched case-sensitively.
 export const verifyOtpSchema = signInSchema.extend({
