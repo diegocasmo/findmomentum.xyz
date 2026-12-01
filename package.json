@@ -63,8 +63,8 @@
   },
   "devDependencies": {
     "@commitlint/config-conventional": "21.3.0",
-    "@commitlint/lint": "21.2.4",
-    "@commitlint/load": "21.2.4",
+    "@commitlint/lint": "21.3.0",
+    "@commitlint/load": "21.3.0",
     "@eslint/eslintrc": "^3",
     "@faker-js/faker": "^10.6.0",
     "@shadcn/ui": "^0.0.4",
