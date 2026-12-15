@@ -93,6 +93,7 @@ Setup and test database: `README.md`.
 
 Git:
 
+- Before a pull request is created, review every change the branch adds over an up-to-date `origin/main` and fix the bugs those changes introduce.
 - Keep each pull request at or below the added-line limit that [the Dangerfile](./dangerfile.mts) defines and enforces. The check counts tests like other files. Split the work instead.
 - Commit messages and pull request titles use the conventional style, `type(scope): imperative summary` (types: feat, fix, docs, refactor, test, chore).
 
