@@ -1,10 +1,6 @@
 import { cookies } from "next/headers";
 import { formatInTimeZone } from "date-fns-tz";
 
-/**
- * Validates if a string is a valid IANA timezone identifier
- * by attempting to use it with date-fns-tz
- */
 export function isValidTimezone(
   timezone: string | undefined
 ): timezone is string {

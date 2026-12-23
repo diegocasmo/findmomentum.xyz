@@ -17,7 +17,6 @@ export function playCompletionSound() {
     oscillator.stop(startTime + duration);
   };
 
-  // Play a short, uplifting melody
   playNote(523.25, audioContext.currentTime, 0.1); // C5
   playNote(659.25, audioContext.currentTime + 0.1, 0.1); // E5
   playNote(783.99, audioContext.currentTime + 0.2, 0.2); // G5
